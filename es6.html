@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 4 - Lesson 1: ES6 Features</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f5f5f5;
+      padding: 20px;
+    }
+
+    section {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 30px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      color: #333;
+    }
+
+    .user-card {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px;
+      margin: 10px 0;
+      background: #fafafa;
+    }
+
+    .weather {
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      padding: 15px;
+      text-align: center;
+      background: #e0f7fa;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      section { padding: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Task 1 -->
+  <section id="task1">
+    <h2>Task 1: Arrow Function + Template Literals</h2>
+    <div id="task1Output"></div>
+  </section>
+
+  <!-- Task 2 -->
+  <section id="task2">
+    <h2>Task 2: Object Destructuring</h2>
+    <div id="task2Output"></div>
+  </section>
+
+  <!-- Task 3 -->
+  <section id="task3">
+    <h2>Task 3: Array of Objects</h2>
+    <div id="userContainer"></div>
+  </section>
+
+  <!-- Task 4 -->
+  <section id="task4">
+    <h2>Task 4: Async/Await + Weather API</h2>
+    <div id="weatherOutput" class="weather">Loading weather data...</div>
+  </section>
+
+  <script>
+    // -------------------------
+    // Task 1: Arrow Function
+    // -------------------------
+    const userGreeting = (dob, currentYear, name, location) => {
+      const birthYear = new Date(dob).getFullYear();
+      const age = currentYear - birthYear;
+      const message = `Hello ${name} from ${location}, your current age is ${age}`;
+      document.getElementById("task1Output").innerHTML = message;
+      return age;
+    };
+
+    // Example call
+    userGreeting("2002-05-20", 2025, "Mary", "Lagos");
+
+
+    // -------------------------
+    // Task 2: Object Destructuring
+    // -------------------------
+    function displayUserBio(userBio) {
+      const { gender, occupation } = userBio;
+      const statement = `This user is a ${gender} working as a ${occupation}.`;
+      const outputDiv = document.getElementById("task2Output");
+      const p = document.createElement("p");
+      p.textContent = statement;
+      outputDiv.appendChild(p);
+    }
+
+    // Call the function three times
+    displayUserBio({ occupation: "Web Designer", height: "1.78m", gender: "Female", nationality: "Nigerian" });
+    displayUserBio({ occupation: "Software Engineer", height: "1.82m", gender: "Male", nationality: "Ghanaian" });
+    displayUserBio({ occupation: "UI/UX Developer", height: "1.65m", gender: "Female", nationality: "Kenyan" });
+
+
+    // -------------------------
+    // Task 3: Array of Objects + Dynamic Divs
+    // -------------------------
+    const users = [
+      { firstName: "John", lastName: "Doe", complexion: "Fair", occupation: "Photographer" },
+      { firstName: "Sarah", lastName: "Brown", complexion: "Dark", occupation: "Graphic Designer" },
+      { firstName: "Michael", lastName: "Lee", complexion: "Light", occupation: "Frontend Developer" },
+      { firstName: "Amina", lastName: "Ahmed", complexion: "Chocolate", occupation: "Web Developer" }
+    ];
+
+    const userContainer = document.getElementById("userContainer");
+
+    users.forEach(user => {
+      const div = document.createElement("div");
+      div.className = "user-card";
+      div.innerHTML = `
+        <p><strong>First Name:</strong> ${user.firstName}</p>
+        <p><strong>Last Name:</strong> ${user.lastName}</p>
+        <p><strong>Complexion:</strong> ${user.complexion}</p>
+        <p><strong>Occupation:</strong> ${user.occupation}</p>
+      `;
+      userContainer.appendChild(div);
+    });
+
+
+    // -------------------------
+    // Task 4: Async Function + Weather API
+    // -------------------------
+    const weatherDiv = document.getElementById("weatherOutput");
+
+    const fetchWeather = async () => {
+      try {
+        // Using Open-Meteo API (No API key required)
+        const url = "https://api.open-meteo.com/v1/forecast?latitude=6.5244&longitude=3.3792&current_weather=true";
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("Failed to fetch weather data.");
+
+        const data = await response.json();
+        const { temperature, windspeed, weathercode } = data.current_weather;
+
+        weatherDiv.innerHTML = `
+          <h3>🌤️ Current Weather in Lagos</h3>
+          <p><strong>Temperature:</strong> ${temperature}°C</p>
+          <p><strong>Wind Speed:</strong> ${windspeed} km/h</p>
+          <p><strong>Weather Code:</strong> ${weathercode}</p>
+        `;
+        weatherDiv.style.backgroundColor = "#c8e6c9"; // greenish for success
+      } catch (error) {
+        weatherDiv.innerHTML = "❌ Failed to load weather data. Please check your internet connection.";
+        weatherDiv.style.backgroundColor = "#ffcdd2"; // reddish for failure
+      }
+    };
+
+    fetchWeather();
+  </script>
+
+</body>
+</html>
